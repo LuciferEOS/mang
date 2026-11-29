@@ -20,6 +20,7 @@ public sealed partial class InkyPartStatusUIController : UIController, IOnStateE
     private PartStatusDollWindow? _window;
     private PanelContainer? _overlay;
     private bool _showingOther;
+    private EntityUid? _otherTarget;
 
     public override void Initialize()
     {
@@ -35,6 +36,7 @@ public sealed partial class InkyPartStatusUIController : UIController, IOnStateE
         system.PartStatusUpdate += UpdateStatus;
         system.PartStatusShutdown += OnShutdown;
         system.OtherPartStatusOpened += OpenOther;
+        system.StatusFrameUpdate += UpdateOther;
     }
 
     public void OnSystemUnloaded(TargetingSystem system)
@@ -43,6 +45,7 @@ public sealed partial class InkyPartStatusUIController : UIController, IOnStateE
         system.PartStatusUpdate -= UpdateStatus;
         system.PartStatusShutdown -= OnShutdown;
         system.OtherPartStatusOpened -= OpenOther;
+        system.StatusFrameUpdate -= UpdateOther;
         OnShutdown();
     }
 
@@ -65,16 +68,26 @@ public sealed partial class InkyPartStatusUIController : UIController, IOnStateE
         CloseWindow();
         _showingOther = true;
         OpenWindow();
-        var target = _entities.GetEntity(ev.Target);
-        if (_window != null)
-            _window.OnFrame = () =>
-            {
-                if (_player.LocalEntity is not { } player
-                    || !_entities.EntityExists(target)
-                    || !_entities.System<SharedInteractionSystem>().InRangeUnobstructed(player, target))
-                    CloseWindow();
-            };
+        _otherTarget = _entities.GetEntity(ev.Target);
         _window?.UpdateStatus(new BodyStatusComponent { BodyStatus = ev.Status }, null, _prototypes);
+    }
+
+    private void UpdateOther()
+    {
+        if (!_showingOther
+            || _otherTarget is not { } target)
+            return;
+
+        if (_player.LocalEntity is not { } player
+            || !_entities.EntityExists(target)
+            || !_entities.System<SharedInteractionSystem>().InRangeUnobstructed(player, target))
+        {
+            CloseWindow();
+            return;
+        }
+
+        if (_entities.TryGetComponent<BodyStatusComponent>(target, out var status))
+            _window?.UpdateStatus(status, null, _prototypes);
     }
 
     private void ToggleWindow()
@@ -115,5 +128,6 @@ public sealed partial class InkyPartStatusUIController : UIController, IOnStateE
         _window = null;
         _overlay = null;
         _showingOther = false;
+        _otherTarget = null;
     }
 }

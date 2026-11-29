@@ -3,7 +3,6 @@ using Content.Medical.Common.Wounds;
 using Content.Medical.Shared.Body;
 using Content.Shared.Alert;
 using Robust.Shared.Utility;
-using Robust.Shared.Timing;
 
 namespace Content.Medical.Client._Inky.Interface.Widgets;
 
@@ -26,14 +25,6 @@ public sealed class PartStatusDollWindow : Control
     private readonly SpriteSystem _sprites = IoCManager.Resolve<IEntityManager>().System<SpriteSystem>();
     private readonly Dictionary<string, TextureRect> _parts = new();
     private readonly Dictionary<string, BoxContainer> _alerts = new();
-
-    public Action? OnFrame;
-
-    protected override void FrameUpdate(FrameEventArgs args)
-    {
-        base.FrameUpdate(args);
-        OnFrame?.Invoke();
-    }
 
     public PartStatusDollWindow()
     {

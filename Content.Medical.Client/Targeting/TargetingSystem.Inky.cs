@@ -9,6 +9,13 @@ public sealed partial class TargetingSystem
     {
         SubscribeNetworkEvent<OpenPartStatusEvent>(OnOtherPartStatusOpened);
     }
+    public event Action? StatusFrameUpdate;
+    public override void FrameUpdate(float frameTime)
+    {
+        base.FrameUpdate(frameTime);
+        StatusFrameUpdate?.Invoke();
+    }
+
     public event Action<OpenPartStatusEvent>? OtherPartStatusOpened;
     private void OnOtherPartStatusOpened(OpenPartStatusEvent ev) => OtherPartStatusOpened?.Invoke(ev);
 

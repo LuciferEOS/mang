@@ -26,7 +26,7 @@ public sealed partial class SurgerySystem
         Subs.CVar(_cfg, SurgeryCVars.CanOperateOnSelf, x => _noSelfOperate = !x, true);
     }
 
-    private void AttemptStartSurgery(Entity<SurgeryToolComponent> ent, EntityUid user, EntityUid target)
+    private void AttemptStartSurgery(EntityUid user, EntityUid target) // inkymed edit - no surgerytoolcomponent
     {
         // inky
         // if (!IsLyingDown(target, user))
@@ -52,7 +52,7 @@ public sealed partial class SurgerySystem
     }
 
     [SubscribeLocalEvent]
-    private void OnUtilityVerb(Entity<SurgeryToolComponent> ent, ref GetVerbsEvent<UtilityVerb> args)
+    private void OnUtilityVerb(Entity<SurgeryTargetComponent> ent, ref GetVerbsEvent<UtilityVerb> args) // inkymed edit - no surgerytoolcomponent
     {
         var target = args.Target;
         if (!args.CanInteract ||
@@ -64,7 +64,7 @@ public sealed partial class SurgerySystem
 
         var verb = new UtilityVerb()
         {
-            Act = () => AttemptStartSurgery(ent, user, target),
+            Act = () => AttemptStartSurgery(user, target), // inkymed
             Icon = new SpriteSpecifier.Rsi(new("/Textures/Objects/Specific/Medical/Surgery/scalpel.rsi"), "scalpel"),
             Text = Loc.GetString("surgery-verb-text"),
             Message = Loc.GetString("surgery-verb-message"),
