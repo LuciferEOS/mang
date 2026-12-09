@@ -131,7 +131,7 @@ public sealed partial class BrainSystem
         };
     }
 
-    private void SetAirSaturation(EntityUid uid, BrainComponent brain, float saturation)
+    public void SetAirSaturation(EntityUid uid, BrainComponent brain, float saturation)
     {
         var oldLvl = GetOxygenLevel(brain);
         brain.AirSaturation = Math.Clamp(saturation, 0f, 1f);
