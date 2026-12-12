@@ -94,6 +94,7 @@ public partial class TraumaSystem
     private void OnPartHealAttempt(Entity<WoundableComponent> ent, ref PartHealAttemptEvent args)
     {
         args.Bleeding = ent.Comp.Bleeds > MinBleedToStopHealing;
+        args.HasBrokenBone = _boneQuery.TryComp(ent, out var bone) && bone.BoneSeverity == BoneSeverity.Broken; // inkymed
 
         var part = ent.AsNullable();
         if (_wound.GetWoundableWounds(part).Any(wound => !_wound.CanHealWound(wound)))

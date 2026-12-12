@@ -185,7 +185,7 @@ public sealed partial class HealingSystem
         //healedBleed = healedBleedWound || healedBleedLevel;
 
         // Goobstation start
-        var leftoverHealAndTrauma = false;
+        // var leftoverHealAndTrauma = false; // inkymed
         var leftoverHealAndBleed = false;
         var healingLeft = healing.Damage * _damageable.UniversalTopicalsHealModifier;
         if (TryComp<BodyComponent>(ent, out var bodyComp))
@@ -204,20 +204,31 @@ public sealed partial class HealingSystem
                 targetedWoundable = woundablesQueue.Dequeue();
                 var ev = new PartHealAttemptEvent();
                 RaiseLocalEvent(targetedWoundable, ref ev);
-                if (ev.Cancelled)
-                {
-                    // if it wasn't healed then a trauma blocked it? goida
-                    leftoverHealAndTrauma |= !healedBleedLevel;
-                    continue;
-                }
 
-                if (healing.BloodlossModifier == 0 && healing.ModifyBloodLevel >= 0 && ev.Bleeding)  // If the healing item has no bleeding heals, and its bleeding, we raise the alert. Goobstation edit
+                /* inkumed
+                 if (ev.Cancelled)
+                   {
+                       // if it wasn't healed then a trauma blocked it? goida
+                       leftoverHealAndTrauma |= !healedBleedLevel;
+                       continue;
+                   }
+                   */
+
+                if (healing.BloodlossModifier == 0 && healing.ModifyBloodLevel >= 0 && ev.Bleeding && !ev.HasBrokenBone) // inkymed added && !ev.HasBrokenBone)
                 {
                     leftoverHealAndBleed = true;
                     continue;
                 }
 
-                var damageChanged = _damageable.ChangeDamage(targetedWoundable, healingLeft, true, origin: args.User, ignoreBlockers: healedBleed || healing.BloodlossModifier == 0); // GOOBEDIT
+                // inkymed
+                var ignoreBlockers = ev.HasBrokenBone
+                                     || healedBleed
+                                     || healing.BloodlossModifier == 0;
+                var damageChanged = _damageable.ChangeDamage(targetedWoundable,
+                    healingLeft,
+                    true,
+                    origin: args.User,
+                    ignoreBlockers: ignoreBlockers); // /inkymed
                 healedTotal -= damageChanged;
                 healingLeft -= damageChanged;
             }
@@ -230,14 +241,13 @@ public sealed partial class HealingSystem
 
         var isAnyTypeFullyConsumed = healingLeft.DamageDict.Any(d => d.Value == 0);
 
-        if (!healedBleed && !isAnyTypeFullyConsumed && (leftoverHealAndTrauma || leftoverHealAndBleed))
+        // inkymed
+        if (leftoverHealAndBleed && !healedBleed && !healedBleedLevel && !healedTotal.AnyPositive() && !isAnyTypeFullyConsumed)
         {
-            if (leftoverHealAndTrauma)
-                _popupSystem.PopupClient(Loc.GetString("medical-item-requires-surgery-rebell", ("target", ent)), ent, args.User, PopupType.MediumCaution);
-            else if (leftoverHealAndBleed) // the else is because would like to not pop both the popups at once, priority goes to the trauma popup
-                _popupSystem.PopupClient(Loc.GetString("medical-item-cant-use-rebell", ("target", ent)), ent, args.User);
+            _popupSystem.PopupClient(Loc.GetString("medical-item-cant-use-rebell", ("target", ent)), ent, args.User);
             return;
         }
+        // /inkymed
         // Goobstation end
 
         // Re-verify that we can heal the damage.

@@ -26,7 +26,10 @@ public record struct HealBleedingWoundsEvent(float BloodlossModifier, FixedPoint
 /// Raised on a bodypart to let any traumas prevent healing with topicals.
 /// </summary>
 [ByRefEvent]
-public record struct PartHealAttemptEvent(bool Cancelled = false, bool Bleeding = false);
+public record struct PartHealAttemptEvent(bool Cancelled = false, bool Bleeding = false)
+{
+    public bool HasBrokenBone { get; set; } // inkymed FFS
+}
 
 /// <summary>
 /// Raised on a mob to modify self healing speed with topicals.
